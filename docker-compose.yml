@@ -1,0 +1,63 @@
+# ReturnLoop — local development environment
+#
+# At this stage only the database is defined, since backend, frontend and
+# ai-services have no application code yet (see docs/roadmap.md). The
+# commented-out services below show how each will be wired in once it has
+# its own Dockerfile; uncomment and complete them as each service is built.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: returnloop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-returnloop}
+      POSTGRES_USER: ${POSTGRES_USER:-returnloop_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - returnloop-postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-returnloop_user}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # backend:
+  #   build:
+  #     context: ./backend
+  #   container_name: returnloop-backend
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+  #   ports:
+  #     - "${BACKEND_PORT:-8080}:8080"
+
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: returnloop-frontend
+  #   depends_on:
+  #     - backend
+  #   environment:
+  #     VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+  #   ports:
+  #     - "5173:5173"
+
+  # ai-services:
+  #   build:
+  #     context: ./ai-services
+  #   container_name: returnloop-ai-services
+  #   environment:
+  #     AI_SERVICES_API_KEY: ${AI_SERVICES_API_KEY}
+  #   ports:
+  #     - "${AI_SERVICES_PORT:-8000}:8000"
+
+volumes:
+  returnloop-postgres-data:
