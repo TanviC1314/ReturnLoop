@@ -16,25 +16,25 @@ take shape.
 
 ## Prerequisites
 
-- Java 21 (JDK) and a recent Maven or Gradle, matching whatever the
-  `backend/` build file specifies.
+- Java 21 (JDK) — `backend/mvnw` (the committed Maven wrapper) handles the
+  rest, no local Maven install needed.
 - Node.js (LTS) and npm, for `frontend/`.
 - Python 3.11+, for `ai-services/`.
-- Docker and Docker Compose, for running PostgreSQL (and later, the
-  services themselves) locally.
+- Docker and Docker Compose, for running PostgreSQL and (optionally) the
+  rest of the stack locally.
 
 ## Local setup
 
 1. Clone the repository.
-2. Copy `.env.example` to `.env` and fill in local values. Never commit a
-   real `.env` file.
-3. Start local infrastructure (currently just PostgreSQL):
+2. Copy `.env.example` to `.env` and adjust if needed. Never commit a real
+   `.env` file.
+3. Run the whole stack:
    ```
    docker compose up -d
    ```
-4. Follow the `README.md` inside each of `backend/`, `frontend/`, and
-   `ai-services/` for that service's own run instructions as they are
-   added.
+   Or follow the `README.md` inside `backend/`, `frontend/`, or
+   `ai-services/` to run that service on its own against
+   `docker compose up -d postgres`.
 
 ## Branching and commits
 

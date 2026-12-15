@@ -2,10 +2,12 @@
 
 **Returns & Resale Management Platform**
 
-> **Project status: initial foundation.** This repository currently contains the
-> project scaffold only — folder structure, tooling configuration and
-> documentation. No application features are implemented yet. Development is
-> upcoming; see [docs/roadmap.md](docs/roadmap.md) for planned milestones.
+> **Project status: Phases 1-3 implemented.** The core platform now runs
+> end-to-end: a returns/product data model, a Spring Boot REST API, and a
+> React UI covering intake, a filterable returns list, a disposition
+> review workflow, and basic reporting — backed by Flyway migrations and a
+> synthetic demo dataset. AI-assisted features and hardening (auth, RBAC)
+> are not built yet; see [docs/roadmap.md](docs/roadmap.md) for what's next.
 
 ## The problem
 
@@ -55,20 +57,21 @@ independently:
    records, with a clear schema that both the core platform and AI services
    can query against.
 
-## Planned main features
+## Main features
 
-None of the following are implemented yet — they describe the intended
-scope once development begins. See [docs/roadmap.md](docs/roadmap.md) for
-sequencing.
+See [docs/roadmap.md](docs/roadmap.md) for what's implemented vs. planned.
 
-- Intake workflow for logging a returned item (product, reason, condition).
-- Inventory tracking for returned/resale stock, distinct from primary
-  sellable stock.
-- Disposition workflow (restock, resale listing, refurbishment, write-off).
-- Basic reporting/dashboards on return volume, reasons, and recovered value.
-- AI-assisted condition/category suggestions as an optional, reviewable
+- ✅ Intake workflow for logging a returned item (product, reason, condition).
+- ✅ Disposition workflow (restock, resale, repair, parts recovery, recycle),
+  reviewable and editable after intake.
+- ✅ Basic reporting/dashboards on return volume, reasons, status, approved
+  route, and recovered value.
+- ⏳ Inventory tracking for returned/resale stock, distinct from primary
+  sellable stock — not built yet; today a return references the product
+  catalogue only.
+- ⏳ AI-assisted condition/category suggestions as an optional, reviewable
   step in the intake workflow (not an automatic decision).
-- Role-based access for staff vs. administrative users.
+- ⏳ Role-based access for staff vs. administrative users.
 
 ## Technology stack
 
@@ -131,17 +134,30 @@ This project is intended to be developed using **permitted real product and
 inventory data from This N That**, alongside clearly identified **synthetic
 demonstration records** generated for development and testing. No
 confidential business data (pricing agreements, supplier terms, customer
-personal data, or similar) will be stored in this repository or its
-documentation. Any real data used during development is handled outside of
-version control; synthetic data used in examples or fixtures will be clearly
-labelled as such.
+personal data, or similar) is stored in this repository or its
+documentation. The database is currently seeded on startup from a
+**650-record synthetic dataset** (fabricated products, brands and codes —
+see [`backend/src/main/resources/data/README.md`](backend/src/main/resources/data/README.md));
+no real This N That data has been used so far. Any real data used later in
+development will be handled outside of version control.
 
 ## Getting started
 
-Development has not started yet. Once the first services are scaffolded,
-this section will include setup steps for running the backend, frontend,
-AI services, and database locally via Docker Compose. In the meantime, see
-[.env.example](.env.example) for the configuration keys the project expects.
+1. Copy `.env.example` to `.env` and adjust if needed (the defaults work
+   for local Docker Compose use).
+2. Run the whole stack:
+   ```
+   docker compose up -d
+   ```
+   This starts PostgreSQL, the backend (applying Flyway migrations and
+   seeding the demo dataset on first run), and the frontend dev server.
+3. Open the UI at <http://localhost:5173>. The API is at
+   <http://localhost:8080/api> (e.g. `/api/reports/summary`).
+
+See [`backend/README.md`](backend/README.md) and
+[`frontend/README.md`](frontend/README.md) for running each service
+outside Docker, and [docs/architecture.md](docs/architecture.md) for the
+data model.
 
 ## Contributing
 

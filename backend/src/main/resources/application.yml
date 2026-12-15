@@ -1,0 +1,25 @@
+# No secrets here: every value is either a non-sensitive default for local
+# development or read from an environment variable (see ../../../.env.example).
+# For a different local setup, create application-local.yml (gitignored)
+# and run with --spring.profiles.active=local to override these.
+spring:
+  application:
+    name: returnloop-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/returnloop}
+    username: ${SPRING_DATASOURCE_USERNAME:returnloop_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:change_me}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+returnloop:
+  seed-demo-data: ${RETURNLOOP_SEED_DEMO_DATA:true}
+  cors:
+    allowed-origin: ${RETURNLOOP_CORS_ALLOWED_ORIGIN:http://localhost:5173}

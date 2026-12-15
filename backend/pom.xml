@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ReturnLoop backend — Spring Boot project descriptor.
-  This is an initial scaffold: dependencies cover web + database access
-  needed for Phase 1 of docs/roadmap.md; no business logic exists yet.
+  Covers Phases 1-3 of docs/roadmap.md: returns/inventory data model, REST
+  API, Flyway-managed schema, and CSV-based demo data seeding.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -43,6 +43,19 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+      <version>1.11.0</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

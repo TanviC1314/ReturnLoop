@@ -1,9 +1,8 @@
 # ReturnLoop — local development environment
 #
-# At this stage only the database is defined, since backend, frontend and
-# ai-services have no application code yet (see docs/roadmap.md). The
-# commented-out services below show how each will be wired in once it has
-# its own Dockerfile; uncomment and complete them as each service is built.
+# backend and frontend run from their own Dockerfiles; ai-services has no
+# application code yet beyond its health check (see docs/roadmap.md), so it
+# stays commented out until there is a reason to run it locally too.
 
 services:
   postgres:
@@ -25,30 +24,42 @@ services:
       timeout: 5s
       retries: 10
 
-  # backend:
-  #   build:
-  #     context: ./backend
-  #   container_name: returnloop-backend
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   environment:
-  #     SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-  #   ports:
-  #     - "${BACKEND_PORT:-8080}:8080"
+  backend:
+    build:
+      context: ./backend
+    container_name: returnloop-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Overrides the host-oriented default in .env.example: inside the
+      # Compose network the database is reachable at the "postgres" service
+      # name, not localhost.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-returnloop}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-returnloop_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      RETURNLOOP_SEED_DEMO_DATA: ${RETURNLOOP_SEED_DEMO_DATA:-true}
+      RETURNLOOP_CORS_ALLOWED_ORIGIN: ${RETURNLOOP_CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
 
-  # frontend:
-  #   build:
-  #     context: ./frontend
-  #   container_name: returnloop-frontend
-  #   depends_on:
-  #     - backend
-  #   environment:
-  #     VITE_API_BASE_URL: ${VITE_API_BASE_URL}
-  #   ports:
-  #     - "5173:5173"
+  frontend:
+    build:
+      context: ./frontend
+    container_name: returnloop-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # Resolved by the browser, not the container, so it must point at the
+      # backend's host-published port rather than the Compose service name.
+      VITE_API_BASE_URL: http://localhost:${BACKEND_PORT:-8080}
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
 
   # ai-services:
   #   build:

@@ -1,0 +1,67 @@
+import type {
+  ApiError,
+  CreateReturnRequest,
+  DispositionRequest,
+  Page,
+  Product,
+  ReportSummary,
+  ReturnItem,
+} from "./types";
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+
+export class ApiRequestError extends Error {
+  constructor(public readonly apiError: ApiError) {
+    super(apiError.message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+  if (!response.ok) {
+    const apiError = (await response.json()) as ApiError;
+    throw new ApiRequestError(apiError);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
+
+export interface ReturnsFilter {
+  status?: string;
+  reason?: string;
+  approvedRoute?: string;
+  page?: number;
+  size?: number;
+}
+
+export const api = {
+  listProducts: () => request<Product[]>("/api/products"),
+
+  listReturns: (filter: ReturnsFilter = {}) => {
+    const params = new URLSearchParams();
+    if (filter.status) params.set("status", filter.status);
+    if (filter.reason) params.set("reason", filter.reason);
+    if (filter.approvedRoute) params.set("approvedRoute", filter.approvedRoute);
+    params.set("page", String(filter.page ?? 0));
+    params.set("size", String(filter.size ?? 20));
+    return request<Page<ReturnItem>>(`/api/returns?${params.toString()}`);
+  },
+
+  getReturn: (returnCode: string) => request<ReturnItem>(`/api/returns/${returnCode}`),
+
+  createReturn: (body: CreateReturnRequest) =>
+    request<ReturnItem>("/api/returns", { method: "POST", body: JSON.stringify(body) }),
+
+  updateDisposition: (returnCode: string, body: DispositionRequest) =>
+    request<ReturnItem>(`/api/returns/${returnCode}/disposition`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  reportSummary: () => request<ReportSummary>("/api/reports/summary"),
+};
