@@ -8,13 +8,20 @@ import com.returnloop.backend.domain.ReturnVocabulary;
 import com.returnloop.backend.dto.CreateReturnRequest;
 import com.returnloop.backend.dto.DispositionRequest;
 import com.returnloop.backend.dto.ReturnResponse;
+import com.returnloop.backend.repository.ReturnFilter;
 import com.returnloop.backend.repository.ReturnRepository;
 import com.returnloop.backend.repository.ReturnSpecifications;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVPrinter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.Writer;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -65,9 +72,31 @@ public class ReturnService {
         return ReturnResponse.from(returnRepository.save(record));
     }
 
-    public Page<ReturnResponse> list(String status, String reason, String approvedRoute, Pageable pageable) {
-        return returnRepository.findAll(ReturnSpecifications.withFilters(status, reason, approvedRoute), pageable)
+    public Page<ReturnResponse> list(ReturnFilter filter, Pageable pageable) {
+        return returnRepository.findAll(ReturnSpecifications.withFilters(filter), pageable)
                 .map(ReturnResponse::from);
+    }
+
+    /** Writes every return matching {@code filter} as CSV, most recent request date first. */
+    public void exportCsv(ReturnFilter filter, Writer writer) throws IOException {
+        List<ReturnRecord> records = returnRepository.findAll(ReturnSpecifications.withFilters(filter),
+                Sort.by(Sort.Direction.DESC, "requestDate"));
+
+        try (CSVPrinter csv = new CSVPrinter(writer, CSVFormat.DEFAULT.builder().setHeader(
+                "return_code", "order_code", "customer_code", "product_code", "product_name", "quantity",
+                "return_reason", "sales_channel", "request_date", "received_date", "return_status",
+                "requested_refund_eur", "currency", "condition_grade", "packaging_condition", "functional_test",
+                "recommended_route", "approved_route", "approval_status", "recovery_value_eur").build())) {
+            for (ReturnRecord r : records) {
+                csv.printRecord(
+                        r.getReturnCode(), r.getOrderCode(), r.getCustomerCode(), r.getProduct().getProductCode(),
+                        r.getProduct().getName(), r.getQuantity(), r.getReturnReason(), r.getSalesChannel(),
+                        r.getRequestDate(), r.getReceivedDate(), r.getReturnStatus(), r.getRequestedRefundEur(),
+                        r.getCurrency(), r.getConditionGrade(), r.getPackagingCondition(), r.getFunctionalTest(),
+                        r.getRecommendedRoute(), r.getApprovedRoute(), r.getApprovalStatus(),
+                        r.getRecoveryValueEur());
+            }
+        }
     }
 
     public ReturnResponse getByCode(String returnCode) {

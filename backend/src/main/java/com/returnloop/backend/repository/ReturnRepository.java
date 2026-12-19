@@ -1,6 +1,7 @@
 package com.returnloop.backend.repository;
 
 import com.returnloop.backend.domain.ReturnRecord;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -36,4 +37,9 @@ public interface ReturnRepository extends JpaRepository<ReturnRecord, Long>,
 
     @Query("SELECT COALESCE(SUM(r.recoveryValueEur), 0) FROM ReturnRecord r WHERE r.recoveryValueEur IS NOT NULL")
     BigDecimal sumRecoveryValueEur();
+
+    @Query("SELECT r.product.productCode, r.product.name, COUNT(r), "
+            + "COALESCE(SUM(r.recoveryValueEur), 0) "
+            + "FROM ReturnRecord r GROUP BY r.product.productCode, r.product.name ORDER BY COUNT(r) DESC")
+    List<Object[]> topReturnedProducts(Pageable pageable);
 }

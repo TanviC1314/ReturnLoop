@@ -6,6 +6,7 @@ import type {
   Product,
   ReportSummary,
   ReturnItem,
+  TopReturnedProduct,
 } from "./types";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
@@ -35,22 +36,37 @@ export interface ReturnsFilter {
   status?: string;
   reason?: string;
   approvedRoute?: string;
+  search?: string;
+  requestDateFrom?: string;
+  requestDateTo?: string;
   page?: number;
   size?: number;
+}
+
+function returnsFilterParams(filter: ReturnsFilter): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filter.status) params.set("status", filter.status);
+  if (filter.reason) params.set("reason", filter.reason);
+  if (filter.approvedRoute) params.set("approvedRoute", filter.approvedRoute);
+  if (filter.search) params.set("search", filter.search);
+  if (filter.requestDateFrom) params.set("requestDateFrom", filter.requestDateFrom);
+  if (filter.requestDateTo) params.set("requestDateTo", filter.requestDateTo);
+  return params;
 }
 
 export const api = {
   listProducts: () => request<Product[]>("/api/products"),
 
   listReturns: (filter: ReturnsFilter = {}) => {
-    const params = new URLSearchParams();
-    if (filter.status) params.set("status", filter.status);
-    if (filter.reason) params.set("reason", filter.reason);
-    if (filter.approvedRoute) params.set("approvedRoute", filter.approvedRoute);
+    const params = returnsFilterParams(filter);
     params.set("page", String(filter.page ?? 0));
     params.set("size", String(filter.size ?? 20));
     return request<Page<ReturnItem>>(`/api/returns?${params.toString()}`);
   },
+
+  /** Direct download URL for the current filters; not a fetch() call. */
+  exportReturnsUrl: (filter: ReturnsFilter = {}) =>
+    `${BASE_URL}/api/returns/export?${returnsFilterParams(filter).toString()}`,
 
   getReturn: (returnCode: string) => request<ReturnItem>(`/api/returns/${returnCode}`),
 
@@ -64,4 +80,7 @@ export const api = {
     }),
 
   reportSummary: () => request<ReportSummary>("/api/reports/summary"),
+
+  topReturnedProducts: (limit = 10) =>
+    request<TopReturnedProduct[]>(`/api/reports/top-products?limit=${limit}`),
 };

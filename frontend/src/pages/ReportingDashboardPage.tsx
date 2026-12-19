@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import type { ReportSummary } from "../api/types";
+import type { ReportSummary, TopReturnedProduct } from "../api/types";
 
 function BarList({ title, data }: { title: string; data: Record<string, number> }) {
   const entries = Object.entries(data).sort(([, a], [, b]) => b - a);
@@ -23,10 +23,12 @@ function BarList({ title, data }: { title: string; data: Record<string, number> 
 
 export default function ReportingDashboardPage() {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
+  const [topProducts, setTopProducts] = useState<TopReturnedProduct[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.reportSummary().then(setSummary).catch(() => setError("Could not load report data."));
+    api.topReturnedProducts(10).then(setTopProducts).catch(() => setTopProducts([]));
   }, []);
 
   if (error) return <p className="error">{error}</p>;
@@ -57,6 +59,31 @@ export default function ReportingDashboardPage() {
         <BarList title="Returns by approved route" data={summary.returnsByApprovedRoute} />
         <BarList title="Returns by approval status" data={summary.returnsByApprovalStatus} />
       </div>
+
+      <h2>Top returned products</h2>
+      {topProducts && topProducts.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Code</th>
+              <th>Returns</th>
+              <th>Recovered value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {topProducts.map((p) => (
+              <tr key={p.productCode}>
+                <td>{p.productName}</td>
+                <td>{p.productCode}</td>
+                <td>{p.returnCount}</td>
+                <td>€{p.totalRecoveryValueEur.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {topProducts?.length === 0 && <p>No returns recorded yet.</p>}
     </section>
   );
 }

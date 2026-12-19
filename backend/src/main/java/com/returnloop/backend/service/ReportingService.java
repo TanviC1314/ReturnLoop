@@ -1,10 +1,13 @@
 package com.returnloop.backend.service;
 
 import com.returnloop.backend.dto.ReportSummaryResponse;
+import com.returnloop.backend.dto.TopReturnedProductResponse;
 import com.returnloop.backend.repository.ReturnRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +31,13 @@ public class ReportingService {
                 toMap(returnRepository.countGroupedByStatus()),
                 toMap(returnRepository.countGroupedByApprovedRoute()),
                 toMap(returnRepository.countGroupedByApprovalStatus()));
+    }
+
+    public List<TopReturnedProductResponse> topReturnedProducts(int limit) {
+        return returnRepository.topReturnedProducts(PageRequest.of(0, limit)).stream()
+                .map(row -> new TopReturnedProductResponse(
+                        (String) row[0], (String) row[1], (Long) row[2], (BigDecimal) row[3]))
+                .toList();
     }
 
     private Map<String, Long> toMap(List<Object[]> rows) {

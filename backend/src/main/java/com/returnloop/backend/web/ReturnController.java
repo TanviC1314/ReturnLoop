@@ -3,12 +3,15 @@ package com.returnloop.backend.web;
 import com.returnloop.backend.dto.CreateReturnRequest;
 import com.returnloop.backend.dto.DispositionRequest;
 import com.returnloop.backend.dto.ReturnResponse;
+import com.returnloop.backend.repository.ReturnFilter;
 import com.returnloop.backend.service.ReturnService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -20,7 +23,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.io.IOException;
 import java.net.URI;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/returns")
@@ -47,8 +52,27 @@ public class ReturnController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String reason,
             @RequestParam(required = false) String approvedRoute,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateTo,
             @PageableDefault(size = 20, sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable) {
-        return returnService.list(status, reason, approvedRoute, pageable);
+        return returnService.list(
+                new ReturnFilter(status, reason, approvedRoute, search, requestDateFrom, requestDateTo), pageable);
+    }
+
+    @GetMapping(value = "/export", produces = "text/csv")
+    public void export(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String reason,
+            @RequestParam(required = false) String approvedRoute,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateTo,
+            HttpServletResponse response) throws IOException {
+        response.setHeader("Content-Disposition", "attachment; filename=\"returnloop-returns-export.csv\"");
+        returnService.exportCsv(
+                new ReturnFilter(status, reason, approvedRoute, search, requestDateFrom, requestDateTo),
+                response.getWriter());
     }
 
     @GetMapping("/{returnCode}")

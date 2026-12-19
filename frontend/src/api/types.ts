@@ -74,6 +74,13 @@ export interface DispositionRequest {
   receivedDate?: string;
 }
 
+export interface TopReturnedProduct {
+  productCode: string;
+  productName: string;
+  returnCount: number;
+  totalRecoveryValueEur: number;
+}
+
 export interface ApiError {
   status: number;
   error: string;

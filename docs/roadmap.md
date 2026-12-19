@@ -40,6 +40,14 @@
 - [x] Basic reporting on return volume, reasons, status, approved route,
       requested refunds and recovered value.
 
+## Small increments beyond the original Phase 1-3 scope
+
+- [x] Free-text search (return/order/customer code) and a request-date
+      range filter on the returns list.
+- [x] CSV export of the returns list, respecting the active filters.
+- [x] "Top returned products" report (count and recovered value by
+      product), surfaced on the reporting dashboard.
+
 ## Phase 4 — AI-assisted features
 
 - [ ] FastAPI service skeleton with a defined internal API contract.

@@ -15,27 +15,41 @@ export default function ReturnsListPage() {
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
   const [approvedRoute, setApprovedRoute] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [requestDateFrom, setRequestDateFrom] = useState("");
+  const [requestDateTo, setRequestDateTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pageSize = 15;
+
+  // Debounce the free-text search so it doesn't refetch on every keystroke.
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setSearch(searchInput);
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
     api
-      .listReturns({ status, reason, approvedRoute, page, size: pageSize })
+      .listReturns({ status, reason, approvedRoute, search, requestDateFrom, requestDateTo, page, size: pageSize })
       .then((result) => {
         setReturns(result.content);
         setTotalElements(result.totalElements);
       })
       .catch(() => setError("Could not load returns. Is the backend running?"))
       .finally(() => setLoading(false));
-  }, [status, reason, approvedRoute, page]);
+  }, [status, reason, approvedRoute, search, requestDateFrom, requestDateTo, page]);
 
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
+  const exportUrl = api.exportReturnsUrl({ status, reason, approvedRoute, search, requestDateFrom, requestDateTo });
 
   function onFilterChange(setter: (value: string) => void) {
-    return (event: React.ChangeEvent<HTMLSelectElement>) => {
+    return (event: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
       setter(event.target.value);
       setPage(0);
     };
@@ -43,9 +57,21 @@ export default function ReturnsListPage() {
 
   return (
     <section>
-      <h1>Returns</h1>
+      <div className="page-header">
+        <h1>Returns</h1>
+        <a className="button-link" href={exportUrl} download>Export CSV</a>
+      </div>
 
       <div className="filters">
+        <label>
+          Search
+          <input
+            type="search"
+            placeholder="Return, order or customer code"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </label>
         <label>
           Status
           <select value={status} onChange={onFilterChange(setStatus)}>
@@ -72,6 +98,14 @@ export default function ReturnsListPage() {
               <option key={value} value={value}>{value}</option>
             ))}
           </select>
+        </label>
+        <label>
+          Requested from
+          <input type="date" value={requestDateFrom} onChange={onFilterChange(setRequestDateFrom)} />
+        </label>
+        <label>
+          Requested to
+          <input type="date" value={requestDateTo} onChange={onFilterChange(setRequestDateTo)} />
         </label>
       </div>
 

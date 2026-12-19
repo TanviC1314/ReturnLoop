@@ -9,10 +9,13 @@ and a basic reporting dashboard. No authentication yet (Phase 5).
 
 ## Pages
 
-- `/` — returns list, filterable by status/reason/approved route
+- `/` — returns list: search (return/order/customer code), status/reason/
+  approved-route filters, a request-date range, pagination, and a CSV
+  export of the current filters
 - `/intake` — log a new return
 - `/returns/:returnCode` — return + product detail, disposition review form
-- `/reports` — return volume/reason/status/route summary
+- `/reports` — return volume/reason/status/route summary, plus a top
+  10 most-returned products table
 
 ## Local setup
 
