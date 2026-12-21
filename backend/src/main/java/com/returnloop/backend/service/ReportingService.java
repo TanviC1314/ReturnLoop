@@ -8,9 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.returnloop.backend.domain.ReturnVocabulary.PENDING_AGING_THRESHOLD_DAYS;
 
 @Service
 @Transactional(readOnly = true)
@@ -23,6 +26,7 @@ public class ReportingService {
     }
 
     public ReportSummaryResponse summary() {
+        LocalDate cutoff = LocalDate.now().minusDays(PENDING_AGING_THRESHOLD_DAYS);
         return new ReportSummaryResponse(
                 returnRepository.count(),
                 returnRepository.sumRequestedRefundEur(),
@@ -30,7 +34,8 @@ public class ReportingService {
                 toMap(returnRepository.countGroupedByReason()),
                 toMap(returnRepository.countGroupedByStatus()),
                 toMap(returnRepository.countGroupedByApprovedRoute()),
-                toMap(returnRepository.countGroupedByApprovalStatus()));
+                toMap(returnRepository.countGroupedByApprovalStatus()),
+                returnRepository.countPendingRequestedBeforeOrOn(cutoff));
     }
 
     public List<TopReturnedProductResponse> topReturnedProducts(int limit) {

@@ -1,12 +1,15 @@
 package com.returnloop.backend.repository;
 
+import com.returnloop.backend.domain.Product;
 import com.returnloop.backend.domain.ReturnRecord;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +17,8 @@ public interface ReturnRepository extends JpaRepository<ReturnRecord, Long>,
         JpaSpecificationExecutor<ReturnRecord> {
 
     Optional<ReturnRecord> findByReturnCode(String returnCode);
+
+    List<ReturnRecord> findByProduct(Product product, Sort sort);
 
     @Query(value = "SELECT COALESCE(MAX(CAST(SUBSTRING(return_code, 5) AS INTEGER)), 0) FROM returns",
             nativeQuery = true)
@@ -42,4 +47,7 @@ public interface ReturnRepository extends JpaRepository<ReturnRecord, Long>,
             + "COALESCE(SUM(r.recoveryValueEur), 0) "
             + "FROM ReturnRecord r GROUP BY r.product.productCode, r.product.name ORDER BY COUNT(r) DESC")
     List<Object[]> topReturnedProducts(Pageable pageable);
+
+    @Query("SELECT COUNT(r) FROM ReturnRecord r WHERE r.approvalStatus = 'Pending' AND r.requestDate <= :cutoff")
+    long countPendingRequestedBeforeOrOn(LocalDate cutoff);
 }

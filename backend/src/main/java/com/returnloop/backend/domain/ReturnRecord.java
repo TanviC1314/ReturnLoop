@@ -88,6 +88,9 @@ public class ReturnRecord {
     @Column(name = "recovery_value_eur", precision = 10, scale = 2)
     private BigDecimal recoveryValueEur;
 
+    @Column(name = "review_notes", columnDefinition = "TEXT")
+    private String reviewNotes;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -138,7 +141,7 @@ public class ReturnRecord {
     }
 
     public void applyDisposition(String approvedRoute, String approvalStatus, BigDecimal recoveryValueEur,
-                                  LocalDate receivedDate) {
+                                  LocalDate receivedDate, String reviewNotes) {
         this.approvedRoute = approvedRoute;
         this.approvalStatus = approvalStatus;
         if (recoveryValueEur != null) {
@@ -146,6 +149,9 @@ public class ReturnRecord {
         }
         if (receivedDate != null) {
             this.receivedDate = receivedDate;
+        }
+        if (reviewNotes != null) {
+            this.reviewNotes = reviewNotes;
         }
     }
 
@@ -227,6 +233,10 @@ public class ReturnRecord {
 
     public BigDecimal getRecoveryValueEur() {
         return recoveryValueEur;
+    }
+
+    public String getReviewNotes() {
+        return reviewNotes;
     }
 
     public Instant getCreatedAt() {

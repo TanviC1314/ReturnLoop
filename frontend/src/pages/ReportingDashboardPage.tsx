@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { ReportSummary, TopReturnedProduct } from "../api/types";
 
@@ -51,6 +52,10 @@ export default function ReportingDashboardPage() {
           <span className="stat-value">€{summary.totalRecoveryValueEur.toFixed(2)}</span>
           <span className="stat-label">Recovered value</span>
         </div>
+        <div className="stat-tile">
+          <span className="stat-value">{summary.pendingOver7Days}</span>
+          <span className="stat-label">Pending review, 7+ days</span>
+        </div>
       </div>
 
       <div className="bar-lists">
@@ -74,7 +79,7 @@ export default function ReportingDashboardPage() {
           <tbody>
             {topProducts.map((p) => (
               <tr key={p.productCode}>
-                <td>{p.productName}</td>
+                <td><Link to={`/products/${p.productCode}`}>{p.productName}</Link></td>
                 <td>{p.productCode}</td>
                 <td>{p.returnCount}</td>
                 <td>€{p.totalRecoveryValueEur.toFixed(2)}</td>

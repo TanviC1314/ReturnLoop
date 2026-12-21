@@ -8,6 +8,15 @@ const RETURN_STATUSES = [
   "Rejected", "Repair Required", "Requested", "Resale Approved", "Restock Approved",
 ];
 
+const SORTABLE_COLUMNS: Array<{ label: string; field: string }> = [
+  { label: "Return", field: "returnCode" },
+  { label: "Reason", field: "returnReason" },
+  { label: "Status", field: "returnStatus" },
+  { label: "Approval", field: "approvalStatus" },
+  { label: "Requested refund", field: "requestedRefundEur" },
+  { label: "Request date", field: "requestDate" },
+];
+
 export default function ReturnsListPage() {
   const [returns, setReturns] = useState<ReturnItem[]>([]);
   const [totalElements, setTotalElements] = useState(0);
@@ -19,9 +28,33 @@ export default function ReturnsListPage() {
   const [search, setSearch] = useState("");
   const [requestDateFrom, setRequestDateFrom] = useState("");
   const [requestDateTo, setRequestDateTo] = useState("");
+  const [sortField, setSortField] = useState("requestDate");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pageSize = 15;
+  const sort = `${sortField},${sortDirection}`;
+
+  function toggleSort(field: string) {
+    if (field === sortField) {
+      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+    setPage(0);
+  }
+
+  function clearFilters() {
+    setStatus("");
+    setReason("");
+    setApprovedRoute("");
+    setSearchInput("");
+    setSearch("");
+    setRequestDateFrom("");
+    setRequestDateTo("");
+    setPage(0);
+  }
 
   // Debounce the free-text search so it doesn't refetch on every keystroke.
   useEffect(() => {
@@ -36,17 +69,21 @@ export default function ReturnsListPage() {
     setLoading(true);
     setError(null);
     api
-      .listReturns({ status, reason, approvedRoute, search, requestDateFrom, requestDateTo, page, size: pageSize })
+      .listReturns({
+        status, reason, approvedRoute, search, requestDateFrom, requestDateTo, sort, page, size: pageSize,
+      })
       .then((result) => {
         setReturns(result.content);
         setTotalElements(result.totalElements);
       })
       .catch(() => setError("Could not load returns. Is the backend running?"))
       .finally(() => setLoading(false));
-  }, [status, reason, approvedRoute, search, requestDateFrom, requestDateTo, page]);
+  }, [status, reason, approvedRoute, search, requestDateFrom, requestDateTo, sort, page]);
 
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
   const exportUrl = api.exportReturnsUrl({ status, reason, approvedRoute, search, requestDateFrom, requestDateTo });
+  const filtersActive =
+    status || reason || approvedRoute || searchInput || requestDateFrom || requestDateTo;
 
   function onFilterChange(setter: (value: string) => void) {
     return (event: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
@@ -107,6 +144,11 @@ export default function ReturnsListPage() {
           Requested to
           <input type="date" value={requestDateTo} onChange={onFilterChange(setRequestDateTo)} />
         </label>
+        {filtersActive && (
+          <button type="button" className="button-link-muted" onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -117,30 +159,42 @@ export default function ReturnsListPage() {
           <table>
             <thead>
               <tr>
-                <th>Return</th>
                 <th>Product</th>
-                <th>Reason</th>
-                <th>Status</th>
-                <th>Approval</th>
-                <th>Requested refund</th>
-                <th>Request date</th>
+                {SORTABLE_COLUMNS.map(({ label, field }) => (
+                  <th key={field} className="sortable" onClick={() => toggleSort(field)}>
+                    {label}
+                    {sortField === field && (
+                      <span className="sort-arrow">{sortDirection === "asc" ? "▲" : "▼"}</span>
+                    )}
+                  </th>
+                ))}
+                <th>Days open</th>
               </tr>
             </thead>
             <tbody>
               {returns.map((r) => (
                 <tr key={r.returnCode}>
+                  <td><Link to={`/products/${r.product.productCode}`}>{r.product.name}</Link></td>
                   <td><Link to={`/returns/${r.returnCode}`}>{r.returnCode}</Link></td>
-                  <td>{r.product.name}</td>
                   <td>{r.returnReason}</td>
                   <td>{r.returnStatus}</td>
                   <td className={`approval-${r.approvalStatus.toLowerCase()}`}>{r.approvalStatus}</td>
                   <td>€{r.requestedRefundEur.toFixed(2)}</td>
                   <td>{r.requestDate}</td>
+                  <td>
+                    {r.daysOpen === null ? (
+                      "—"
+                    ) : (
+                      <span className={r.daysOpen > 7 ? "aging-badge aging-badge-warning" : "aging-badge"}>
+                        {r.daysOpen}
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
               {returns.length === 0 && (
                 <tr>
-                  <td colSpan={7}>No returns match these filters.</td>
+                  <td colSpan={8}>No returns match these filters.</td>
                 </tr>
               )}
             </tbody>

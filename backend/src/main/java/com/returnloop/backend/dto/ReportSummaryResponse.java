@@ -10,6 +10,8 @@ public record ReportSummaryResponse(
         Map<String, Long> returnsByReason,
         Map<String, Long> returnsByStatus,
         Map<String, Long> returnsByApprovedRoute,
-        Map<String, Long> returnsByApprovalStatus
+        Map<String, Long> returnsByApprovalStatus,
+        /** Returns still awaiting review, requested 7+ days ago. */
+        long pendingOver7Days
 ) {
 }

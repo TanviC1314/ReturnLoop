@@ -47,6 +47,15 @@
 - [x] CSV export of the returns list, respecting the active filters.
 - [x] "Top returned products" report (count and recovered value by
       product), surfaced on the reporting dashboard.
+- [x] Product detail page: a product's own info plus every return recorded
+      against it, cross-linked from the returns list and the top-products
+      report.
+- [x] Sortable columns on the returns list (return code, reason, status,
+      approval, requested refund, request date).
+- [x] Optional free-text review notes on a disposition decision.
+- [x] "Days open" aging indicator on a pending return, plus a
+      pending-review-7+-days count on the reporting dashboard.
+- [x] Clear-filters shortcut on the returns list.
 
 ## Phase 4 — AI-assisted features
 

@@ -29,6 +29,8 @@ export interface ReturnItem {
   approvedRoute: string | null;
   approvalStatus: string;
   recoveryValueEur: number | null;
+  reviewNotes: string | null;
+  daysOpen: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,6 +51,7 @@ export interface ReportSummary {
   returnsByStatus: Record<string, number>;
   returnsByApprovedRoute: Record<string, number>;
   returnsByApprovalStatus: Record<string, number>;
+  pendingOver7Days: number;
 }
 
 export interface CreateReturnRequest {
@@ -72,6 +75,7 @@ export interface DispositionRequest {
   approvalStatus: string;
   recoveryValueEur?: number;
   receivedDate?: string;
+  reviewNotes?: string;
 }
 
 export interface TopReturnedProduct {

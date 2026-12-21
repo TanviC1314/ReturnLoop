@@ -39,6 +39,7 @@ export interface ReturnsFilter {
   search?: string;
   requestDateFrom?: string;
   requestDateTo?: string;
+  sort?: string;
   page?: number;
   size?: number;
 }
@@ -51,11 +52,17 @@ function returnsFilterParams(filter: ReturnsFilter): URLSearchParams {
   if (filter.search) params.set("search", filter.search);
   if (filter.requestDateFrom) params.set("requestDateFrom", filter.requestDateFrom);
   if (filter.requestDateTo) params.set("requestDateTo", filter.requestDateTo);
+  if (filter.sort) params.set("sort", filter.sort);
   return params;
 }
 
 export const api = {
   listProducts: () => request<Product[]>("/api/products"),
+
+  getProduct: (productCode: string) => request<Product>(`/api/products/${productCode}`),
+
+  listReturnsForProduct: (productCode: string) =>
+    request<ReturnItem[]>(`/api/products/${productCode}/returns`),
 
   listReturns: (filter: ReturnsFilter = {}) => {
     const params = returnsFilterParams(filter);

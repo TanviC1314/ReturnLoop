@@ -21,6 +21,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -86,7 +87,7 @@ class ReturnServiceTest {
         when(returnRepository.findByReturnCode("RET-000001")).thenReturn(Optional.of(record));
 
         DispositionRequest disposition = new DispositionRequest("Resale", "Approved",
-                new BigDecimal("15.50"), LocalDate.of(2026, 1, 5));
+                new BigDecimal("15.50"), LocalDate.of(2026, 1, 5), "Checked, fit for resale.");
 
         ReturnResponse response = returnService.updateDisposition("RET-000001", disposition);
 
@@ -94,6 +95,8 @@ class ReturnServiceTest {
         assertThat(response.approvalStatus()).isEqualTo("Approved");
         assertThat(response.recoveryValueEur()).isEqualByComparingTo("15.50");
         assertThat(response.receivedDate()).isEqualTo(LocalDate.of(2026, 1, 5));
+        assertThat(response.reviewNotes()).isEqualTo("Checked, fit for resale.");
+        assertThat(response.daysOpen()).isNull();
     }
 
     @Test
@@ -102,5 +105,20 @@ class ReturnServiceTest {
 
         assertThatThrownBy(() -> returnService.getByCode("RET-999999"))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void listForProductReturnsEntriesForThatProductOnly() {
+        ReturnRecord record = new ReturnRecord("RET-000001", "ORD-000001", "CUS-00001", product, 1,
+                "Faulty Product", "Online", LocalDate.of(2026, 1, 1), null,
+                "Requested", new BigDecimal("20.00"), "EUR", "Good", "Intact", "Pass",
+                "Resale", null, "Pending", null);
+        when(productService.findEntityByCode("PRD-00001")).thenReturn(product);
+        when(returnRepository.findByProduct(eq(product), any())).thenReturn(java.util.List.of(record));
+
+        var results = returnService.listForProduct("PRD-00001");
+
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).returnCode()).isEqualTo("RET-000001");
     }
 }

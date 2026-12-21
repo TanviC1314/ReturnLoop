@@ -43,6 +43,9 @@ public final class ReturnVocabulary {
     /** Approval status assigned to a return record created via intake, before review. */
     public static final String INITIAL_APPROVAL_STATUS = "Pending";
 
+    /** A return still "Pending" this many days after request_date counts as aging. */
+    public static final int PENDING_AGING_THRESHOLD_DAYS = 7;
+
     private ReturnVocabulary() {
     }
 

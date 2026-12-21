@@ -10,6 +10,7 @@ export default function ReturnDetailPage() {
   const [approvedRoute, setApprovedRoute] = useState("");
   const [approvalStatus, setApprovalStatus] = useState("");
   const [recoveryValueEur, setRecoveryValueEur] = useState("");
+  const [reviewNotes, setReviewNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -23,6 +24,7 @@ export default function ReturnDetailPage() {
         setApprovedRoute(result.approvedRoute ?? result.recommendedRoute);
         setApprovalStatus(result.approvalStatus);
         setRecoveryValueEur(result.recoveryValueEur?.toString() ?? "");
+        setReviewNotes(result.reviewNotes ?? "");
       })
       .catch(() => setError("Return not found."));
   }
@@ -39,6 +41,7 @@ export default function ReturnDetailPage() {
         approvedRoute,
         approvalStatus,
         recoveryValueEur: recoveryValueEur ? Number(recoveryValueEur) : undefined,
+        reviewNotes: reviewNotes || undefined,
       });
       setItem(updated);
     } catch (err) {
@@ -54,7 +57,14 @@ export default function ReturnDetailPage() {
   return (
     <section>
       <p><Link to="/">&larr; Back to returns</Link></p>
-      <h1>{item.returnCode}</h1>
+      <h1>
+        {item.returnCode}
+        {item.daysOpen !== null && (
+          <span className={`aging-badge${item.daysOpen > 7 ? " aging-badge-warning" : ""}`}>
+            {item.daysOpen} day{item.daysOpen === 1 ? "" : "s"} open
+          </span>
+        )}
+      </h1>
 
       <div className="detail-grid">
         <div>
@@ -75,7 +85,7 @@ export default function ReturnDetailPage() {
         <div>
           <h2>Product</h2>
           <dl>
-            <dt>Name</dt><dd>{item.product.name}</dd>
+            <dt>Name</dt><dd><Link to={`/products/${item.product.productCode}`}>{item.product.name}</Link></dd>
             <dt>SKU</dt><dd>{item.product.sku}</dd>
             <dt>Category</dt><dd>{item.product.category}</dd>
             <dt>Brand</dt><dd>{item.product.brand}</dd>
@@ -118,6 +128,16 @@ export default function ReturnDetailPage() {
             min="0"
             value={recoveryValueEur}
             onChange={(e) => setRecoveryValueEur(e.target.value)}
+          />
+        </label>
+        <label>
+          Review notes
+          <textarea
+            rows={3}
+            maxLength={2000}
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+            placeholder="Optional notes for this review decision"
           />
         </label>
         {submitError && <p className="error">{submitError}</p>}

@@ -86,7 +86,8 @@ public class ReturnService {
                 "return_code", "order_code", "customer_code", "product_code", "product_name", "quantity",
                 "return_reason", "sales_channel", "request_date", "received_date", "return_status",
                 "requested_refund_eur", "currency", "condition_grade", "packaging_condition", "functional_test",
-                "recommended_route", "approved_route", "approval_status", "recovery_value_eur").build())) {
+                "recommended_route", "approved_route", "approval_status", "recovery_value_eur",
+                "review_notes").build())) {
             for (ReturnRecord r : records) {
                 csv.printRecord(
                         r.getReturnCode(), r.getOrderCode(), r.getCustomerCode(), r.getProduct().getProductCode(),
@@ -94,7 +95,7 @@ public class ReturnService {
                         r.getRequestDate(), r.getReceivedDate(), r.getReturnStatus(), r.getRequestedRefundEur(),
                         r.getCurrency(), r.getConditionGrade(), r.getPackagingCondition(), r.getFunctionalTest(),
                         r.getRecommendedRoute(), r.getApprovedRoute(), r.getApprovalStatus(),
-                        r.getRecoveryValueEur());
+                        r.getRecoveryValueEur(), r.getReviewNotes());
             }
         }
     }
@@ -110,8 +111,16 @@ public class ReturnService {
 
         ReturnRecord record = findEntityByCode(returnCode);
         record.applyDisposition(request.approvedRoute(), request.approvalStatus(),
-                request.recoveryValueEur(), request.receivedDate());
+                request.recoveryValueEur(), request.receivedDate(), request.reviewNotes());
         return ReturnResponse.from(record);
+    }
+
+    /** All returns recorded against a product, most recent first. 404s if the product doesn't exist. */
+    public List<ReturnResponse> listForProduct(String productCode) {
+        Product product = productService.findEntityByCode(productCode);
+        return returnRepository.findByProduct(product, Sort.by(Sort.Direction.DESC, "requestDate")).stream()
+                .map(ReturnResponse::from)
+                .toList();
     }
 
     private ReturnRecord findEntityByCode(String returnCode) {

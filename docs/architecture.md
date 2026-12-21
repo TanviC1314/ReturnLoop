@@ -40,7 +40,8 @@ Two tables, managed by Flyway (`backend/src/main/resources/db/migration`):
   condition at intake (`condition_grade`, `packaging_condition`,
   `functional_test`), and its disposition
   (`recommended_route` set at intake; `approved_route`, `approval_status`,
-  `recovery_value_eur` set or revised during review — see
+  `recovery_value_eur` and an optional free-text `review_notes` (added in
+  `V2__add_return_review_notes.sql`) set or revised during review — see
   `ReturnService.updateDisposition`).
 
 Categorical fields (reason, channel, status, condition, route, approval)

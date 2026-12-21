@@ -5,6 +5,7 @@ import com.returnloop.backend.domain.ReturnRecord;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public record ReturnResponse(
         String returnCode,
@@ -26,10 +27,16 @@ public record ReturnResponse(
         String approvedRoute,
         String approvalStatus,
         BigDecimal recoveryValueEur,
+        String reviewNotes,
+        /** Days since request_date while still awaiting review; null once decided. */
+        Long daysOpen,
         Instant createdAt,
         Instant updatedAt
 ) {
     public static ReturnResponse from(ReturnRecord r) {
+        boolean stillPending = "Pending".equalsIgnoreCase(r.getApprovalStatus());
+        Long daysOpen = stillPending ? ChronoUnit.DAYS.between(r.getRequestDate(), LocalDate.now()) : null;
+
         return new ReturnResponse(
                 r.getReturnCode(),
                 r.getOrderCode(),
@@ -50,6 +57,8 @@ public record ReturnResponse(
                 r.getApprovedRoute(),
                 r.getApprovalStatus(),
                 r.getRecoveryValueEur(),
+                r.getReviewNotes(),
+                daysOpen,
                 r.getCreatedAt(),
                 r.getUpdatedAt());
     }

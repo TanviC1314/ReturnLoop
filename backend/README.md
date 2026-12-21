@@ -16,13 +16,17 @@ or AI-assisted features yet (Phases 4-5).
 ## API
 
 - `GET /api/products`, `GET /api/products/{productCode}`
+- `GET /api/products/{productCode}/returns` — every return recorded against a product
 - `POST /api/returns` — log a new return
-- `GET /api/returns?status=&reason=&approvedRoute=&search=&requestDateFrom=&requestDateTo=&page=&size=` —
-  filtered, paginated list (`search` matches return/order/customer code)
+- `GET /api/returns?status=&reason=&approvedRoute=&search=&requestDateFrom=&requestDateTo=&sort=&page=&size=` —
+  filtered, paginated, sortable list (`search` matches return/order/customer code; `sort` is any
+  plain return property plus `,asc`/`,desc`, e.g. `requestDate,desc`)
 - `GET /api/returns/export?...` — same filters, as a CSV download
 - `GET /api/returns/{returnCode}`
-- `PATCH /api/returns/{returnCode}/disposition` — record the review outcome
-- `GET /api/reports/summary` — return volume/reason/status/route counts and totals
+- `PATCH /api/returns/{returnCode}/disposition` — record the review outcome, with optional free-text
+  review notes
+- `GET /api/reports/summary` — return volume/reason/status/route counts and totals, plus a count of
+  returns still pending review 7+ days after request
 - `GET /api/reports/top-products?limit=10` — most-returned products by count, with recovered value
 
 ## Local setup
