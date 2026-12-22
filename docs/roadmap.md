@@ -56,6 +56,14 @@
 - [x] "Days open" aging indicator on a pending return, plus a
       pending-review-7+-days count on the reporting dashboard.
 - [x] Clear-filters shortcut on the returns list.
+- [x] Sales-channel and approval-status filters on the returns list (and
+      export), alongside the existing status/reason/approved-route filters.
+- [x] "Returns by sales channel" report breakdown, plus total-units-returned
+      and average-refund/average-units stat tiles on the reporting
+      dashboard.
+- [x] The returns list reads its initial filters from the URL, so the
+      "Pending review, 7+ days" dashboard stat links straight to a
+      pre-filtered list.
 
 ## Phase 4 — AI-assisted features
 

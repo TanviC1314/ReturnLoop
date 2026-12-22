@@ -36,6 +36,8 @@ export interface ReturnsFilter {
   status?: string;
   reason?: string;
   approvedRoute?: string;
+  salesChannel?: string;
+  approvalStatus?: string;
   search?: string;
   requestDateFrom?: string;
   requestDateTo?: string;
@@ -49,6 +51,8 @@ function returnsFilterParams(filter: ReturnsFilter): URLSearchParams {
   if (filter.status) params.set("status", filter.status);
   if (filter.reason) params.set("reason", filter.reason);
   if (filter.approvedRoute) params.set("approvedRoute", filter.approvedRoute);
+  if (filter.salesChannel) params.set("salesChannel", filter.salesChannel);
+  if (filter.approvalStatus) params.set("approvalStatus", filter.approvalStatus);
   if (filter.search) params.set("search", filter.search);
   if (filter.requestDateFrom) params.set("requestDateFrom", filter.requestDateFrom);
   if (filter.requestDateTo) params.set("requestDateTo", filter.requestDateTo);

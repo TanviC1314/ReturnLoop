@@ -11,6 +11,8 @@ public record ReturnFilter(
         String status,
         String reason,
         String approvedRoute,
+        String salesChannel,
+        String approvalStatus,
         String search,
         LocalDate requestDateFrom,
         LocalDate requestDateTo

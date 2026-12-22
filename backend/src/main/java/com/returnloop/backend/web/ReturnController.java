@@ -52,12 +52,14 @@ public class ReturnController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String reason,
             @RequestParam(required = false) String approvedRoute,
+            @RequestParam(required = false) String salesChannel,
+            @RequestParam(required = false) String approvalStatus,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateTo,
             @PageableDefault(size = 20, sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable) {
-        return returnService.list(
-                new ReturnFilter(status, reason, approvedRoute, search, requestDateFrom, requestDateTo), pageable);
+        return returnService.list(new ReturnFilter(status, reason, approvedRoute, salesChannel, approvalStatus,
+                search, requestDateFrom, requestDateTo), pageable);
     }
 
     @GetMapping(value = "/export", produces = "text/csv")
@@ -65,14 +67,15 @@ public class ReturnController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String reason,
             @RequestParam(required = false) String approvedRoute,
+            @RequestParam(required = false) String salesChannel,
+            @RequestParam(required = false) String approvalStatus,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestDateTo,
             HttpServletResponse response) throws IOException {
         response.setHeader("Content-Disposition", "attachment; filename=\"returnloop-returns-export.csv\"");
-        returnService.exportCsv(
-                new ReturnFilter(status, reason, approvedRoute, search, requestDateFrom, requestDateTo),
-                response.getWriter());
+        returnService.exportCsv(new ReturnFilter(status, reason, approvedRoute, salesChannel, approvalStatus,
+                search, requestDateFrom, requestDateTo), response.getWriter());
     }
 
     @GetMapping("/{returnCode}")

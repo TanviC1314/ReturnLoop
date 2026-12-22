@@ -30,6 +30,9 @@ public interface ReturnRepository extends JpaRepository<ReturnRecord, Long>,
     @Query("SELECT r.returnStatus, COUNT(r) FROM ReturnRecord r GROUP BY r.returnStatus")
     List<Object[]> countGroupedByStatus();
 
+    @Query("SELECT r.salesChannel, COUNT(r) FROM ReturnRecord r GROUP BY r.salesChannel")
+    List<Object[]> countGroupedBySalesChannel();
+
     @Query("SELECT r.approvedRoute, COUNT(r) FROM ReturnRecord r WHERE r.approvedRoute IS NOT NULL "
             + "GROUP BY r.approvedRoute")
     List<Object[]> countGroupedByApprovedRoute();
@@ -39,6 +42,9 @@ public interface ReturnRepository extends JpaRepository<ReturnRecord, Long>,
 
     @Query("SELECT COALESCE(SUM(r.requestedRefundEur), 0) FROM ReturnRecord r")
     BigDecimal sumRequestedRefundEur();
+
+    @Query("SELECT COALESCE(SUM(r.quantity), 0) FROM ReturnRecord r")
+    long sumQuantity();
 
     @Query("SELECT COALESCE(SUM(r.recoveryValueEur), 0) FROM ReturnRecord r WHERE r.recoveryValueEur IS NOT NULL")
     BigDecimal sumRecoveryValueEur();

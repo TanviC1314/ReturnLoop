@@ -45,12 +45,14 @@ export interface Page<T> {
 
 export interface ReportSummary {
   totalReturns: number;
+  totalUnitsReturned: number;
   totalRequestedRefundEur: number;
   totalRecoveryValueEur: number;
   returnsByReason: Record<string, number>;
   returnsByStatus: Record<string, number>;
   returnsByApprovedRoute: Record<string, number>;
   returnsByApprovalStatus: Record<string, number>;
+  returnsBySalesChannel: Record<string, number>;
   pendingOver7Days: number;
 }
 

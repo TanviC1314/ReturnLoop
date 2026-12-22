@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
-import { DISPOSITION_ROUTES, RETURN_REASONS, type ReturnItem } from "../api/types";
+import {
+  APPROVAL_STATUSES, DISPOSITION_ROUTES, RETURN_REASONS, SALES_CHANNELS, type ReturnItem,
+} from "../api/types";
 
 const RETURN_STATUSES = [
   "Approved", "Closed", "Inspection Complete", "Received", "Recycled", "Refunded",
@@ -18,16 +20,21 @@ const SORTABLE_COLUMNS: Array<{ label: string; field: string }> = [
 ];
 
 export default function ReturnsListPage() {
+  // Read once, so a bookmarked or linked URL (e.g. from the reporting
+  // dashboard) can pre-filter the list; filter changes don't update the URL.
+  const [searchParams] = useSearchParams();
   const [returns, setReturns] = useState<ReturnItem[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [page, setPage] = useState(0);
-  const [status, setStatus] = useState("");
-  const [reason, setReason] = useState("");
-  const [approvedRoute, setApprovedRoute] = useState("");
+  const [status, setStatus] = useState(() => searchParams.get("status") ?? "");
+  const [reason, setReason] = useState(() => searchParams.get("reason") ?? "");
+  const [approvedRoute, setApprovedRoute] = useState(() => searchParams.get("approvedRoute") ?? "");
+  const [salesChannel, setSalesChannel] = useState(() => searchParams.get("salesChannel") ?? "");
+  const [approvalStatus, setApprovalStatus] = useState(() => searchParams.get("approvalStatus") ?? "");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [requestDateFrom, setRequestDateFrom] = useState("");
-  const [requestDateTo, setRequestDateTo] = useState("");
+  const [requestDateFrom, setRequestDateFrom] = useState(() => searchParams.get("requestDateFrom") ?? "");
+  const [requestDateTo, setRequestDateTo] = useState(() => searchParams.get("requestDateTo") ?? "");
   const [sortField, setSortField] = useState("requestDate");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [loading, setLoading] = useState(true);
@@ -49,6 +56,8 @@ export default function ReturnsListPage() {
     setStatus("");
     setReason("");
     setApprovedRoute("");
+    setSalesChannel("");
+    setApprovalStatus("");
     setSearchInput("");
     setSearch("");
     setRequestDateFrom("");
@@ -70,7 +79,8 @@ export default function ReturnsListPage() {
     setError(null);
     api
       .listReturns({
-        status, reason, approvedRoute, search, requestDateFrom, requestDateTo, sort, page, size: pageSize,
+        status, reason, approvedRoute, salesChannel, approvalStatus, search,
+        requestDateFrom, requestDateTo, sort, page, size: pageSize,
       })
       .then((result) => {
         setReturns(result.content);
@@ -78,12 +88,16 @@ export default function ReturnsListPage() {
       })
       .catch(() => setError("Could not load returns. Is the backend running?"))
       .finally(() => setLoading(false));
-  }, [status, reason, approvedRoute, search, requestDateFrom, requestDateTo, sort, page]);
+  }, [status, reason, approvedRoute, salesChannel, approvalStatus, search, requestDateFrom, requestDateTo,
+    sort, page]);
 
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
-  const exportUrl = api.exportReturnsUrl({ status, reason, approvedRoute, search, requestDateFrom, requestDateTo });
+  const exportUrl = api.exportReturnsUrl({
+    status, reason, approvedRoute, salesChannel, approvalStatus, search, requestDateFrom, requestDateTo,
+  });
   const filtersActive =
-    status || reason || approvedRoute || searchInput || requestDateFrom || requestDateTo;
+    status || reason || approvedRoute || salesChannel || approvalStatus || searchInput
+    || requestDateFrom || requestDateTo;
 
   function onFilterChange(setter: (value: string) => void) {
     return (event: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
@@ -132,6 +146,24 @@ export default function ReturnsListPage() {
           <select value={approvedRoute} onChange={onFilterChange(setApprovedRoute)}>
             <option value="">All</option>
             {DISPOSITION_ROUTES.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Sales channel
+          <select value={salesChannel} onChange={onFilterChange(setSalesChannel)}>
+            <option value="">All</option>
+            {SALES_CHANNELS.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Approval status
+          <select value={approvalStatus} onChange={onFilterChange(setApprovalStatus)}>
+            <option value="">All</option>
+            {APPROVAL_STATUSES.map((value) => (
               <option key={value} value={value}>{value}</option>
             ))}
           </select>

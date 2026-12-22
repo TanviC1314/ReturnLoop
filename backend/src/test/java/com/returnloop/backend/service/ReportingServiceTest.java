@@ -32,6 +32,7 @@ class ReportingServiceTest {
     @Test
     void summaryMapsRepositoryAggregatesToCountMaps() {
         when(returnRepository.count()).thenReturn(2L);
+        when(returnRepository.sumQuantity()).thenReturn(5L);
         when(returnRepository.sumRequestedRefundEur()).thenReturn(new BigDecimal("50.00"));
         when(returnRepository.sumRecoveryValueEur()).thenReturn(new BigDecimal("30.00"));
         when(returnRepository.countGroupedByReason()).thenReturn(
@@ -42,16 +43,20 @@ class ReportingServiceTest {
                 List.<Object[]>of(new Object[]{"Resale", 1L}));
         when(returnRepository.countGroupedByApprovalStatus()).thenReturn(
                 List.<Object[]>of(new Object[]{"Pending", 2L}));
+        when(returnRepository.countGroupedBySalesChannel()).thenReturn(
+                List.<Object[]>of(new Object[]{"Online", 2L}));
 
         ReportSummaryResponse summary = reportingService.summary();
 
         assertThat(summary.totalReturns()).isEqualTo(2L);
+        assertThat(summary.totalUnitsReturned()).isEqualTo(5L);
         assertThat(summary.totalRequestedRefundEur()).isEqualByComparingTo("50.00");
         assertThat(summary.totalRecoveryValueEur()).isEqualByComparingTo("30.00");
         assertThat(summary.returnsByReason()).containsEntry("Faulty Product", 2L);
         assertThat(summary.returnsByStatus()).containsEntry("Requested", 2L);
         assertThat(summary.returnsByApprovedRoute()).containsEntry("Resale", 1L);
         assertThat(summary.returnsByApprovalStatus()).containsEntry("Pending", 2L);
+        assertThat(summary.returnsBySalesChannel()).containsEntry("Online", 2L);
     }
 
     @Test

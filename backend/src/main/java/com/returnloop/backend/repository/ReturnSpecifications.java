@@ -25,6 +25,12 @@ public final class ReturnSpecifications {
             if (hasText(filter.approvedRoute())) {
                 predicates.add(cb.equal(cb.lower(root.get("approvedRoute")), filter.approvedRoute().toLowerCase()));
             }
+            if (hasText(filter.salesChannel())) {
+                predicates.add(cb.equal(cb.lower(root.get("salesChannel")), filter.salesChannel().toLowerCase()));
+            }
+            if (hasText(filter.approvalStatus())) {
+                predicates.add(cb.equal(cb.lower(root.get("approvalStatus")), filter.approvalStatus().toLowerCase()));
+            }
             if (filter.requestDateFrom() != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("requestDate"), filter.requestDateFrom()));
             }

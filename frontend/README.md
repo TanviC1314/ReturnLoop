@@ -10,16 +10,19 @@ and a basic reporting dashboard. No authentication yet (Phase 5).
 ## Pages
 
 - `/` — returns list: search (return/order/customer code), status/reason/
-  approved-route filters, a request-date range, a clear-filters shortcut,
-  sortable columns, a "days open" aging indicator for pending returns, and
-  a CSV export of the current filters
+  approved-route/sales-channel/approval-status filters, a request-date
+  range, a clear-filters shortcut, sortable columns, a "days open" aging
+  indicator for pending returns, a CSV export of the current filters, and
+  initial filters read from the URL (so a link can land pre-filtered)
 - `/intake` — log a new return
 - `/returns/:returnCode` — return + product detail, disposition review form
   (with optional review notes) and an aging badge while pending
 - `/products/:productCode` — product detail and every return recorded
   against it, linked from the returns list and the top-products report
-- `/reports` — return volume/reason/status/route summary, a pending-review
-  aging count, and a top 10 most-returned products table
+- `/reports` — return volume/reason/status/route/sales-channel summary,
+  total units and average-refund/average-units stat tiles, a pending-review
+  aging count (linking to the pre-filtered returns list), and a top 10
+  most-returned products table
 
 ## Local setup
 

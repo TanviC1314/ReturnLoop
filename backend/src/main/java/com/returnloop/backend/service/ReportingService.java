@@ -29,12 +29,14 @@ public class ReportingService {
         LocalDate cutoff = LocalDate.now().minusDays(PENDING_AGING_THRESHOLD_DAYS);
         return new ReportSummaryResponse(
                 returnRepository.count(),
+                returnRepository.sumQuantity(),
                 returnRepository.sumRequestedRefundEur(),
                 returnRepository.sumRecoveryValueEur(),
                 toMap(returnRepository.countGroupedByReason()),
                 toMap(returnRepository.countGroupedByStatus()),
                 toMap(returnRepository.countGroupedByApprovedRoute()),
                 toMap(returnRepository.countGroupedByApprovalStatus()),
+                toMap(returnRepository.countGroupedBySalesChannel()),
                 returnRepository.countPendingRequestedBeforeOrOn(cutoff));
     }
 
